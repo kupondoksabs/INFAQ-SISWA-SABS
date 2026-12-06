@@ -1,0 +1,11 @@
+{
+  "appId": "id.sabs.infaq",
+  "appName": "SABS Infaq",
+  "webDir": "www",
+  "server": {
+    "url": "https://script.google.com/macros/s/AKfycbx5SQdKEzoxNrDdOOh-efi-SmUmDssF9NYFMEBbNwZRl5viwPggf6dpi1eYIY4W-igCMg/exec",
+    "cleartext": false,
+    "allowNavigation": ["script.google.com", "*.googleusercontent.com", "fonts.googleapis.com", "fonts.gstatic.com"]
+  },
+  "android": { "allowMixedContent": false }
+}
