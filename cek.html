@@ -1,0 +1,15 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cek instalasi</title><style>body{font:15px sans-serif;padding:16px;line-height:1.6}.ok{color:#0a7a3d}.no{color:#c0261c}</style></head><body>
+<h3>Cek syarat instal PWA</h3><div id="o">Memeriksa...</div>
+<script>
+(async()=>{const o=[],add=(t,ok)=>o.push('<div class="'+(ok?'ok':'no')+'">'+(ok?'OK':'GAGAL')+': '+t+'</div>');
+add('HTTPS',location.protocol==='https:');
+try{const r=await fetch('manifest.webmanifest');add('manifest.webmanifest terbaca ('+r.status+')',r.ok);
+ const m=await r.json();add('start_url dan name ada',!!(m.start_url&&m.name));
+ for(const i of m.icons||[]){const x=await fetch(i.src);add('ikon '+i.sizes+' terbaca ('+x.status+')',x.ok&&(x.headers.get('content-type')||'').includes('image'))}
+}catch(e){add('manifest: '+e.message,false)}
+add('service worker didukung','serviceWorker' in navigator);
+try{const g=await navigator.serviceWorker.getRegistration();add('service worker terdaftar',!!g)}catch(e){add('service worker: '+e.message,false)}
+add('berjalan sebagai aplikasi terpasang',matchMedia('(display-mode: standalone)').matches);
+document.getElementById('o').innerHTML=o.join('');})();
+</script></body></html>
