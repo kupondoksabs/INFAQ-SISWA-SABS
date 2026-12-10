@@ -10,13 +10,16 @@
 #off{display:none;height:100%;place-items:center;text-align:center;font:16px sans-serif;padding:20px}
 #ins{position:fixed;left:12px;right:12px;bottom:12px;display:none;z-index:9;padding:14px;border:0;border-radius:18px;background:#2f5fd0;color:#fff;font:700 15px sans-serif;box-shadow:0 6px 20px #0004}</style></head>
 <body>
-<iframe id="f" allow="clipboard-write; fullscreen" title="SABS Infaq"></iframe>
+<iframe id="f" allow="clipboard-read; clipboard-write; fullscreen" title="SABS Infaq"></iframe>
 <div id="off">Tidak ada koneksi internet.<br>Sambungkan lalu muat ulang.</div>
+<button id="ins" type="button">Instal Aplikasi SABS Infaq</button>
 <script>
 // GANTI dengan URL web app Apps Script Anda (berakhiran /exec)
 const APP_URL = 'https://script.google.com/macros/s/AKfycbx5SQdKEzoxNrDdOOh-efi-SmUmDssF9NYFMEBbNwZRl5viwPggf6dpi1eYIY4W-igCMg/exec';
 const f=document.getElementById('f'),off=document.getElementById('off'),ins=document.getElementById('ins');
-function go(){ if(navigator.onLine){off.style.display='none';f.style.display='block';if(!f.src)f.src=APP_URL}
+let loaded=false;
+f.addEventListener('load',()=>{loaded=true});
+function go(){ if(navigator.onLine){off.style.display='none';f.style.display='block';if(!f.src||!loaded)f.src=APP_URL}
   else{f.style.display='none';off.style.display='grid'} }
 addEventListener('online',go);addEventListener('offline',go);go();
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
