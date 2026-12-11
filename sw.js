@@ -1,8 +1,24 @@
-const C='sabs-shell-v4';
-self.addEventListener('install',e=>{self.skipWaiting();
-  e.waitUntil(caches.open(C).then(c=>Promise.all(['./','index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png'].map(u=>c.add(u).catch(()=>{})))))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
-self.addEventListener('fetch',e=>{
-  if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;
-  e.respondWith(fetch(e.request).catch(()=>caches.match(e.request).then(r=>r||caches.match('./'))));
+/* Service worker SIRSA: cache cangkang aplikasi, selalu coba jaringan dulu agar pembaruan langsung terbaca.
+   Panggilan API (lintas-origin, POST) tidak pernah di-cache. Naikkan VERSI bila ingin memaksa bersihkan cache. */
+const VERSI = "sirsa-v4";
+const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./config.js", "./api-shim.js",
+  "./icons/icon-192.png", "./icons/icon-512.png"];
+
+self.addEventListener("install", e => {
+  e.waitUntil(caches.open(VERSI).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+});
+self.addEventListener("activate", e => {
+  e.waitUntil(caches.keys()
+    .then(ks => Promise.all(ks.filter(k => k !== VERSI).map(k => caches.delete(k))))
+    .then(() => self.clients.claim()));
+});
+self.addEventListener("fetch", e => {
+  const r = e.request, u = new URL(r.url);
+  if (r.method !== "GET" || u.origin !== self.location.origin) return;
+  e.respondWith(
+    fetch(r).then(res => {
+      if (res && res.ok) { const cp = res.clone(); caches.open(VERSI).then(c => c.put(r, cp)); }
+      return res;
+    }).catch(() => caches.match(r).then(h => h || (r.mode === "navigate" ? caches.match("./index.html") : undefined)))
+  );
 });

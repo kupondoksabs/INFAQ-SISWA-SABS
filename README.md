@@ -1,22 +1,26 @@
-# SABS Infaq – aplikasi Android
+# SIRSA sebagai PWA (GitHub Pages)
 
-Dua cara pasang. Keduanya memuat web app Apps Script yang sudah ada.
+Isi folder ini diunggah ke repositori GitHub. Backend tetap Google Apps Script + Google Sheets.
 
-## Persiapan (sekali)
-1. Apps Script: Deploy > New deployment > Web app. Execute as: Me. Who has access: Anyone. Salin URL berakhiran `/exec`.
-2. Ganti `GANTI_DENGAN_ID_DEPLOYMENT` di `index.html` dan `capacitor.config.json` dengan URL itu.
-3. Push semua file ini ke repo GitHub.
+## Langkah
 
-## Cara A: PWA (tanpa build, paling cepat)
-1. Repo > Settings > Pages > Source: Deploy from a branch > `main` / `(root)`.
-2. Buka `https://USERNAME.github.io/NAMA-REPO/` di Chrome Android.
-3. Menu titik tiga > Instal aplikasi / Tambahkan ke layar utama.
+1. **Apps Script**: pastikan file `Api.gs` ada (berisi `doPost`). Hapus fungsi `pinOk_` di Api.gs karena sudah ada di Code.gs.
+   Lalu Deploy > Manage deployments > Edit > New version > Deploy
+   (Execute as: Me, Who has access: Anyone). Salin URL Web app (berakhiran `/exec`).
+2. **config.js**: ganti `GANTI_DENGAN_URL_WEB_APP_ANDA/exec` dengan URL tadi.
+3. **index.html**: taruh `Index.html` terbaru di folder ini, jalankan `python3 build.py Index.html`.
+   (Tanpa Python: lihat bagian "Manual".)
+4. **GitHub**: buat repositori, unggah semua isi folder (termasuk `icons/` dan `.nojekyll`).
+   Settings > Pages > Source: Deploy from a branch > `main` / `(root)` > Save.
+5. Buka `https://NAMA.github.io/REPO/` di Chrome HP > menu ⋮ > **Instal aplikasi**.
+   iPhone: Safari > Bagikan > **Tambah ke Layar Utama**.
 
-## Cara B: file APK
-1. Repo > Actions > Build APK > Run workflow.
-2. Setelah selesai, unduh artifact `SABS-Infaq-apk`, ekstrak, kirim `app-debug.apk` ke HP, lalu instal (izinkan sumber tak dikenal).
-3. Atau beri tag `v1.0.0` agar APK muncul di halaman Releases.
+## Memperbarui
+- Ubah tampilan: ganti `index.html` di GitHub (jalankan build.py lagi dari Index.html baru). Buka aplikasi 2 kali agar versi baru terbaca.
+- Ubah server (Code.gs/Api.gs): simpan lalu deploy New version.
 
-## Catatan
-- Setiap update Code.gs/index.html cukup Deploy versi baru di Apps Script; aplikasi otomatis memakai versi terbaru, tidak perlu build ulang (selama URL /exec sama, gunakan Manage deployments > Edit > New version).
-- APK debug cukup untuk pemakaian internal. Untuk Play Store perlu build release bertanda tangan.
+## Manual (tanpa build.py)
+Salin Index.html menjadi index.html, lalu:
+- hapus `<base target="_top">`
+- tepat setelah `</title>` tempel isi blok HEAD di build.py
+- tepat sebelum `</body>` tempel baris SW di build.py
