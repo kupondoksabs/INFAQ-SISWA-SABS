@@ -155,9 +155,10 @@ button:active{transform:scale(.97)}.mbar{display:none}
 .sortbar label{margin:0;white-space:nowrap}.sortbar select{flex:1;min-width:0}.sortbar button{flex-shrink:0;white-space:nowrap}
 .panel>.sortbar{margin:-6px 0 12px}
 .ssel{max-width:340px}
+.csvbar{display:flex;justify-content:flex-end;margin:0 0 8px}.pager{text-align:center;margin:8px 0 14px}
 @media(max-width:700px){.sortbar{display:flex}.ssel{max-width:none}}
 #pr{display:none}
-@media print{.sortbar{display:none!important}body{background:#fff}.side,.top,.noprint,#toasts,.modal,.bnav,.mbar,#loadbar{display:none!important}.main{padding:0}.layout{display:block}
+@media print{.sortbar,.csvbar,.pager{display:none!important}body{background:#fff}.side,.top,.noprint,#toasts,.modal,.bnav,.mbar,#loadbar{display:none!important}.main{padding:0}.layout{display:block}
  .paper{border:0;border-radius:0;padding:0;max-width:none;margin:0;overflow:visible;page-break-after:always;-webkit-print-color-adjust:exact;print-color-adjust:exact}.paper:last-child{page-break-after:auto}.paper table{min-width:0}@page{size:A4;margin:16mm}
  body.pp #app{display:none!important}body.pp #pr{display:block}}
 
@@ -258,7 +259,7 @@ const NAV=[['Utama',[['dash','Dashboard','dash']]],['Data',[['santri','Database 
 const ALLV=NAV.flatMap(g=>g[1]),BN=['dash','santri','guru','materi','rapor'];
 const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const dmat=()=>{const q=[];for(let j=18;j<=30;j++)q.push({id:uid('m'),nama:'Al-Qur’an Juz '+j,hal:20,mulai:1,grup:'Al Qur’an Juz 18 sampai 30'});[['Himp. Kitabu Shollah',40],['Himp. K. Sholatin Nawafil',30],['Himp. K. Da’wat',36],['Himp. K. Adab',40],['Himp. K. Sifati Jannah Wannar',50],['Himp. K. Janaiz',40],['Himp. K. Adilah',30],['Himp. K. Shoum',30],['Himp. K. Manasik Wal Jihad',60],['Himp. K. Toharoh',148],['Materi Kelas Bacaan Pegon',60],['Materi Kelas Lambatan',60]].forEach(([n,h])=>q.push({id:uid('m'),nama:n,hal:h,mulai:1,grup:''}));return q};
-const defSet=()=>({nama:'Pondok Pesantren (isi nama)',yayasan:'YAYASAN SULTHON AULIA',alamat:'',kota:'',kepala:'',pj:'',wali:'',tgl:'',ta:['2026/2027'],ta0:'2026/2027',sem0:'Ganjil',kelas:['1A','1B'],jenjang:[],pred:[90,80,70],pres:[95,90,80],eff:0,lock:[],admins:[],guru:[],materi:{},logo:'',walik:{},ttdKepala:'',ttdPj:'',deskSikap:{},aspek:[]});
+const defSet=()=>({nama:'Pondok Pesantren (isi nama)',yayasan:'YAYASAN SULTHON AULIA',alamat:'',kota:'',kepala:'',pj:'',wali:'',tgl:'',ta:['2026/2027'],ta0:'2026/2027',sem0:'Ganjil',kelas:['1A','1B'],jenjang:[],pred:[90,80,70],pres:[95,90,80],eff:0,nmin:60,nmax:80,lock:[],admins:[],guru:[],materi:{},logo:'',walik:{},ttdKepala:'',ttdPj:'',deskSikap:{},aspek:[]});
 let S={set:defSet(),st:[],rec:{}},F={ta:'',sem:'',kls:'ALL'},V='dash',SUB='nilai',Q='',SEL='ALL',SG='',SM='',SJ='',ME='',GM=null;
 let SN={set:'',st:{},rec:{}},tm,DIRTY={},FULL=false,BUSY=false,PEND=false;
 var snap,flush,init; // diisi oleh modul multi-perangkat di bawah
@@ -353,7 +354,7 @@ function set(){const s=S.set,I=(k,l,t)=>`<div class="field"><label>${l}</label><
  <div class="panel" style="margin-bottom:14px"><h3>Identitas pesantren</h3><div class="formgrid">${I('yayasan','Nama yayasan (tampil di atas nama pondok pada kop)')}${I('nama','Nama pesantren')}${I('alamat','Alamat')}${I('kota','Kota/Kabupaten')}${I('kepala','Nama ketua/kepala pondok')}${I('pj','Penanggung jawab pendidikan')}${I('wali','Nama wali kelas (default)')}${I('tgl','Tanggal penerbitan rapor','date')}<div class="field"><label>Logo (tampil di kop & watermark)</label><input type="file" accept="image/*" onchange="logo(this)">${s.logo?`<img src="${s.logo}" style="height:40px;margin-top:6px"> <button class="danger mini" onclick="S.set.logo='';save();draw()">Hapus</button>`:''}</div>${TT('ttdKepala','Tanda tangan ketua pondok')}${TT('ttdPj','Tanda tangan penanggung jawab pendidikan')}</div></div>
  <div class="panel" style="margin-bottom:14px"><h3>Akademik & presensi</h3><div class="formgrid">${L('kelas','Daftar kelas (pisahkan koma)')}${L('jenjang','Daftar jenjang / kelas pembelajaran (mis. Lambatan)')}${L('ta','Daftar tahun ajaran')}<div class="field"><label>TA & semester aktif</label><div style="display:flex;gap:8px"><select data-f="set" data-k="ta0">${opt(s.ta,s.ta0)}</select><select data-f="set" data-k="sem0">${opt(['Ganjil','Genap'],s.sem0)}</select></div></div>
  <div class="field"><label>Batas predikat (A / B / C minimal)</label><div style="display:flex;gap:8px">${[0,1,2].map(i=>`<input type="number" data-f="pr" data-i="${i}" value="${s.pred[i]}">`).join('')}</div></div><div class="field"><label>Batas kehadiran % (Sangat Baik / Baik / Cukup)</label><div style="display:flex;gap:8px">${[0,1,2].map(i=>`<input type="number" data-f="pp" data-i="${i}" value="${s.pres[i]}">`).join('')}</div></div>
- ${I('eff','Pertemuan efektif semester (0 = tidak diperiksa)','number')}<div class="field"><label>Email administrator (tidak dipakai lagi; akses diatur lewat peran & kode akses)</label><input data-f="list" data-k="admins" value="${esc(s.admins.join(', '))}"></div></div></div>
+ ${I('eff','Pertemuan efektif semester (0 = tidak diperiksa)','number')}${I('nmin','Nilai guru: batas terendah','number')}${I('nmax','Nilai guru: batas tertinggi','number')}<div class="field"><label>Email administrator (tidak dipakai lagi; akses diatur lewat peran & kode akses)</label><input data-f="list" data-k="admins" value="${esc(s.admins.join(', '))}"></div></div></div>
  <div class="panel" style="margin-bottom:14px"><h3>Guru penguji (6 komponen awal)</h3><div class="notice">Setiap guru mengetes komponen yang dicentang. Jika satu komponen diuji beberapa guru, nilai akhirnya adalah rata-rata. Guru memilih namanya saat masuk dan hanya melihat menu Nilai Guru; server juga membatasi guru hanya dapat menyimpan nilai miliknya sendiri.</div>
  <div class="tablewrap"><table><thead><tr><th>Nama guru</th><th>Email Google</th><th>Komponen yang diuji</th><th></th></tr></thead><tbody>${s.guru.map((g,i)=>`<tr><td><input data-f="gr" data-i="${i}" data-k="nama" value="${esc(g.nama)}"></td><td><input data-f="gr" data-i="${i}" data-k="email" value="${esc(g.email||'')}"></td><td style="white-space:normal">${KOMP.map((k,j)=>`<label class="kc"><input type="checkbox" data-f="grk" data-i="${i}" data-j="${j}"${g.komp.includes(j)?' checked':''}>${k.replace('Membaca Al-Qur’an','Membaca')}</label>`).join('')}</td><td><button class="danger mini" onclick="delG(${i})">Hapus</button></td></tr>`).join('')||'<tr><td colspan="4" class="empty">Belum ada guru.</td></tr>'}</tbody></table></div><p><button class="primary mini" onclick="addG()">+ Tambah guru</button></p></div>
  ${deskPanel()}
@@ -394,23 +395,59 @@ function cpM(){const j=curJ(),o=S.set.jenjang.filter(x=>x!=j&&(S.set.materi[x]||
 function doCp(){const j=curJ();(S.set.materi[j]=S.set.materi[j]||[]).push(...S.set.materi[$('cps').value].map(m=>({...m,id:uid('m')})));save();closeM();draw()}
 /* ---------- santri ---------- */
 function santri(){const L=S.st.map((s,i)=>({s,i})).filter(({s})=>(F.kls=='ALL'||s.kelas==F.kls)&&(!Q||(s.nis+' '+s.nama).toLowerCase().includes(Q.toLowerCase())));
- return hd('Database Santri',S.st.length+' santri terdaftar')+srch()+`<div class="toolbar"><button class="primary" onclick="fS(-1)">+ Tambah santri</button><button class="secondary" onclick="demo()">Muat data contoh</button></div><div class="panel tablewrap"><table class="stack"><thead><tr><th>NIS</th><th>Nama</th><th>Kelas</th><th>Kelompok</th><th>Jenjang</th><th>Status</th><th></th></tr></thead><tbody>${L.map(({s,i})=>`<tr><td data-label="NIS">${esc(s.nis)}</td><td data-label="Nama"><b>${esc(s.nama)}</b></td><td data-label="Kelas">${esc(s.kelas)}</td><td data-label="Kelompok">${esc(s.kelompok)}</td><td data-label="Jenjang">${esc(s.jenjang)}</td><td data-label="Status"><span class="st ${s.status=='Aktif'?'ok':'warn'}">${esc(s.status)}</span></td><td class="act"><button class="secondary mini" onclick="fS(${i})">Edit</button> <button class="danger mini" onclick="delS(${i})">Hapus</button></td></tr>`).join('')||'<tr><td colspan="7" class="empty">Belum ada santri.</td></tr>'}</tbody></table></div>`}
+ return hd('Database Santri',S.st.length+' santri terdaftar')+srch()+`<div class="toolbar"><button class="primary" onclick="fS(-1)">+ Tambah santri</button><button class="secondary" onclick="impS()">Impor CSV / Excel</button><button class="secondary" onclick="naikKelas()">Naik kelas</button><button class="secondary" onclick="demo()">Muat data contoh</button></div><div class="panel tablewrap"><table class="stack"><thead><tr><th>NIS</th><th>Nama</th><th>Kelas</th><th>Kelompok</th><th>Jenjang</th><th>Status</th><th></th></tr></thead><tbody>${L.map(({s,i})=>`<tr><td data-label="NIS">${esc(s.nis)}</td><td data-label="Nama"><b>${esc(s.nama)}</b></td><td data-label="Kelas">${esc(s.kelas)}</td><td data-label="Kelompok">${esc(s.kelompok)}</td><td data-label="Jenjang">${esc(s.jenjang)}</td><td data-label="Status"><span class="st ${s.status=='Aktif'?'ok':'warn'}">${esc(s.status)}</span></td><td class="act"><button class="secondary mini" onclick="fS(${i})">Edit</button> <button class="danger mini" onclick="delS(${i})">Hapus</button></td></tr>`).join('')||'<tr><td colspan="7" class="empty">Belum ada santri.</td></tr>'}</tbody></table></div>`}
 function fS(i){const s=i<0?{nis:'',nama:'',jk:'L',tl:'',tgl:'',kelas:S.set.kelas[0]||'',kelompok:'',jenjang:S.set.jenjang[0]||'',masuk:new Date().getFullYear(),ortu:'',status:'Aktif'}:S.st[i],I=(k,l,t,x)=>`<div class="field"><label>${l}</label><input id="f_${k}" type="${t||'text'}" value="${esc(s[k])}"${x||''}></div>`,Sel=(k,l,a)=>`<div class="field"><label>${l}</label><select id="f_${k}">${opt(a,s[k])}</select></div>`;
  modal(i<0?'Tambah santri':'Edit santri',`<div class="formgrid">${I('nis','NIS','text',s._o?' disabled':'')}${I('nama','Nama lengkap')}${Sel('jk','Jenis kelamin',[['L','Laki-laki'],['P','Perempuan']])}${I('tl','Tempat lahir')}${I('tgl','Tanggal lahir','date')}${Sel('kelas','Kelas',S.set.kelas)}${I('kelompok','Kelompok')}${Sel('jenjang','Jenjang / kelas pembelajaran',S.set.jenjang.length?S.set.jenjang:[''])}${I('masuk','Tahun masuk','number')}${I('ortu','Nama orang tua/wali')}${Sel('status','Status',['Aktif','Nonaktif','Lulus'])}</div><p><button class="primary" onclick="sS(${i})">Simpan</button></p>`)}
 function sS(i){const g=k=>$('f_'+k).value.trim(),o={nis:g('nis'),nama:g('nama'),jk:g('jk'),tl:g('tl'),tgl:g('tgl'),kelas:g('kelas'),kelompok:g('kelompok'),jenjang:g('jenjang'),masuk:g('masuk'),ortu:g('ortu'),status:g('status')};
  if(!o.nis||!o.nama)return toast('NIS dan nama wajib diisi','err');if(S.st.some((x,j)=>j!=i&&x.nis==o.nis))return toast('NIS sudah dipakai. NIS harus unik.','err');
  if(i<0)S.st.unshift(o);else Object.assign(S.st[i],o);save();closeM();draw()}
 const delS=i=>{if(confirm('Hapus santri ini? Disarankan mengubah status menjadi Nonaktif/Lulus agar riwayat tetap ada.')){S.st.splice(i,1);save();draw()}};
+/* ---------- unduh, impor CSV, naik kelas ---------- */
+function dl(name,text,type){const b=new Blob(['﻿'+text],{type:type||'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function parseCSV(t){t=String(t).replace(/^﻿/,'');const f=t.split(/\r?\n/)[0],d=[';','\t',','].map(c=>[c,f.split(c).length]).sort((a,b)=>b[1]-a[1])[0][0],rows=[];let r=[],c='',q=false;
+ for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=ch}
+  else if(ch=='"')q=true;else if(ch==d){r.push(c);c=''}else if(ch=='\n'||ch=='\r'){if(ch=='\r'&&t[i+1]=='\n')i++;r.push(c);c='';rows.push(r);r=[]}else c+=ch}
+ if(c!==''||r.length){r.push(c);rows.push(r)}return rows.filter(r=>r.some(x=>x.trim()))}
+const HK={nis:'nis',nama:'nama','nama lengkap':'nama',jk:'jk','jenis kelamin':'jk','l/p':'jk',kelas:'kelas',kelompok:'kelompok',jenjang:'jenjang','kelas pembelajaran':'jenjang',masuk:'masuk','tahun masuk':'masuk',ortu:'ortu','orang tua':'ortu','orang tua/wali':'ortu','nama orang tua':'ortu',tl:'tl','tempat lahir':'tl',tgl:'tgl','tanggal lahir':'tgl',status:'status'};
+const TPL='nis;nama;jk;tl;tgl;kelas;kelompok;jenjang;masuk;ortu;status\r\n261001;Ahmad Contoh;L;Bekasi;2010-03-15;1A;1;Lambatan;2026;Bpk. Contoh;Aktif\r\n';
+const tplS=()=>dl('Template_Impor_Santri.csv',TPL);
+function impS(){modal('Impor santri dari CSV / Excel','<div class="notice">Kolom wajib: <b>nis</b> dan <b>nama</b>. Kolom lain (opsional): jk, tl, tgl, kelas, kelompok, jenjang, masuk, ortu, status. Dari Excel: simpan sebagai CSV, atau salin sel lalu tempel di bawah. NIS yang sudah ada dilewati (tidak menimpa data).</div><div class="field"><label>Pilih file CSV</label><input type="file" accept=".csv,.txt,text/csv" onchange="impFile(this)"></div><div class="field"><label>atau tempel di sini (baris pertama = judul kolom)</label><textarea id="is_t" rows="8"></textarea></div><p><button class="primary" onclick="doImpS()">Impor</button> <button class="secondary" onclick="tplS()">Unduh template</button></p>')}
+function impFile(i){const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$('is_t').value=r.result};r.readAsText(f)}
+function doImpS(){const R=parseCSV($('is_t').value);if(R.length<2)return toast('Data kosong. Baris pertama harus berisi judul kolom.','err');
+ const H=R[0].map(x=>HK[x.trim().toLowerCase()]||'');if(!H.includes('nis')||!H.includes('nama'))return toast('Kolom "nis" dan "nama" tidak ditemukan pada baris judul.','err');
+ const have=new Set(S.st.map(s=>String(s.nis))),add=[],skip=[];let nk=0,nj=0;
+ const dt=x=>{x=x.trim();const m=/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/.exec(x);return m?m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0'):x};
+ R.slice(1).forEach((r,i)=>{const o={nis:'',nama:'',jk:'L',tl:'',tgl:'',kelas:S.set.kelas[0]||'',kelompok:'',jenjang:S.set.jenjang[0]||'',masuk:new Date().getFullYear(),ortu:'',status:'Aktif'};
+  H.forEach((k,j)=>{if(!k)return;const v=(r[j]||'').trim();if(v==='')return;
+   if(k=='jk')o.jk=/^(p|perempuan|wanita|female)/i.test(v)?'P':'L';
+   else if(k=='status')o.status=/^non/i.test(v)?'Nonaktif':/^lulus/i.test(v)?'Lulus':'Aktif';
+   else if(k=='tgl')o.tgl=dt(v);else if(k=='masuk')o.masuk=v;else o[k]=v});
+  if(!o.nis||!o.nama)return skip.push('baris '+(i+2)+': NIS/nama kosong');
+  if(have.has(o.nis))return skip.push('baris '+(i+2)+': NIS '+o.nis+' sudah ada');
+  have.add(o.nis);
+  if(o.kelas&&!S.set.kelas.includes(o.kelas)){S.set.kelas.push(o.kelas);nk++}
+  if(o.jenjang&&!S.set.jenjang.includes(o.jenjang)){S.set.jenjang.push(o.jenjang);nj++}
+  add.push(o)});
+ if(!add.length)return toast('Tidak ada santri baru. '+(skip[0]||''),'warn');
+ S.st.push(...add);save();closeM();draw();
+ toast(add.length+' santri diimpor'+(skip.length?', '+skip.length+' dilewati ('+skip[0]+')':'')+(nk?'; '+nk+' kelas baru ditambahkan':'')+(nj?'; '+nj+' jenjang baru (isi materinya di Pengaturan)':''),skip.length||nj?'warn':'')}
+function naikKelas(){const K=S.set.kelas;if(!K.length)return toast('Belum ada daftar kelas','warn');
+ modal('Naik kelas / kelulusan','<div class="notice warn">Kunci semester yang berjalan di menu Arsip lebih dulu. Rapor semester lama tetap memakai kelas saat itu. Jika memproses beberapa kelas, mulai dari <b>kelas tertinggi</b> agar santri tidak terproses dua kali.</div><div class="formgrid"><div class="field"><label>Dari kelas</label><select id="nk_a">'+opt(K,K[0])+'</select></div><div class="field"><label>Menjadi</label><select id="nk_b">'+opt([...K,['__lulus','LULUS (status diubah menjadi Lulus)']],K[1]||'__lulus')+'</select></div></div><p class="hint" id="nk_n"></p><p><button class="primary" onclick="doNaik()">Proses</button></p>');
+ const f=()=>{$('nk_n').textContent=S.st.filter(s=>s.kelas==$('nk_a').value&&s.status=='Aktif').length+' santri aktif di kelas ini akan diproses.'};$('nk_a').onchange=f;f()}
+function doNaik(){const a=$('nk_a').value,b=$('nk_b').value,L=S.st.filter(s=>s.kelas==a&&s.status=='Aktif');
+ if(!L.length)return toast('Tidak ada santri aktif di kelas itu','warn');if(a==b)return toast('Kelas asal dan tujuan sama','warn');
+ if(!confirm(L.length+' santri dari kelas '+a+' akan '+(b=='__lulus'?'dinyatakan LULUS':'dipindah ke kelas '+b)+'. Lanjutkan?'))return;
+ L.forEach(s=>{if(b=='__lulus')s.status='Lulus';else s.kelas=b});save();closeM();draw();toast(L.length+' santri diproses')}
 /* ---------- nilai guru & ujian ---------- */
 let SK=0,SO=0; // SO: 1 = tampilkan hanya yang belum terisi
-const NMIN=60,NMAX=80;
+let NMIN=60,NMAX=80;const syncN=()=>{const s=S.set;NMIN=(s.nmin!=null&&s.nmin!=='')?+s.nmin:60;NMAX=(s.nmax!=null&&s.nmax!=='')?+s.nmax:80};
 const gv=(o,g,j)=>o.r&&o.r.t[g.id]?o.r.t[g.id][j]:null;
 const gFull=(o,g)=>g.komp.every(j=>gv(o,g,j)!=null);
 const gpH=(g,sc)=>{const f=sc.filter(o=>gFull(o,g)).length;return'<div class="barlabel"><span>Santri yang semua komponennya sudah terisi</span><b>'+f+' / '+sc.length+'</b></div><div class="bar"><i style="width:'+(sc.length?f/sc.length*100:0)+'%"></i></div>'};
 const gCur=()=>(GM?[GM]:S.set.guru).find(x=>x.id==SG);
 function gprog(){const g=gCur(),e=$('gp');if(g&&e)e.innerHTML=gpH(g,scope())}
 function gcard(t){const c=t.closest('.gc'),g=gCur(),o=scope(F.kls).find(x=>x.s.nis==t.dataset.n);if(!c||!g||!o)return;const n=g.komp.filter(j=>gv(o,g,j)!=null).length;c.classList.toggle('done',n==g.komp.length);const e=c.querySelector('.gcc');if(e)e.textContent=n+'/'+g.komp.length}
-function vGuru(){const gs=GM?[GM]:S.set.guru;
+function vGuru(){syncN();const gs=GM?[GM]:S.set.guru;
  if(!gs.length)return hd('Nilai Guru','')+'<div class="notice warn">Belum ada guru. Tambahkan di Pengaturan ▸ Guru penguji.</div>';
  if(!gs.find(x=>x.id==SG))SG=gs[0].id;const g=gCur();
  const d=lk()?' disabled':'';
@@ -518,6 +555,7 @@ document.addEventListener('change',e=>{const t=e.target,a=t.dataset;if(!a||!a.f)
  if(a.f=='fl'){F[a.k]=v;SEL='ALL';return draw()}if(a.f=='sel'){SEL=v;return draw()}if(a.f=='sm'){SM=v;return draw()}if(a.f=='sj'){SJ=v;return draw()}
  if(a.f=='ss'){SS[a.v]=v;LS.set('ss1',JSON.stringify(SS));return draw()}
  if(a.f=='sg'){SG=v;return draw()}if(a.f=='sk'){SK=+v;return draw()}if(a.f=='so'){SO=t.checked?1:0;return draw()}
+ if(a.f=='set'&&(a.k=='nmin'||a.k=='nmax')){const x=+v,o=a.k=='nmin'?NMIN:NMAX;if(v===''||isNaN(x)||x<0||x>100){toast('Isi angka 0–100','err');return draw()}const t={nmin:NMIN,nmax:NMAX};t[a.k]=x;if(t.nmin>=t.nmax){toast('Batas terendah harus lebih kecil dari batas tertinggi','err');S.set[a.k]=o;return draw()}S.set[a.k]=x;syncN();save();return}
  if(a.f=='set'){S.set[a.k]=a.k=='eff'?(+v||0):v;if(a.k=='ta0'||a.k=='sem0'){F.ta=S.set.ta0;F.sem=S.set.sem0}if(a.k=='nama'){const bs=document.querySelector('.brand small');if(bs)bs.textContent=S.set.nama||''}save();return}
  if(a.f=='list'){const l=v.split(',').map(x=>x.trim()).filter(Boolean);if(!l.length&&['kelas','ta'].includes(a.k))return draw();S.set[a.k]=l;if(a.k=='ta'){if(!l.includes(S.set.ta0))S.set.ta0=l[0];if(!l.includes(F.ta))F.ta=S.set.ta0}save();if(a.k=='ta'||a.k=='jenjang')draw();return}
  if(a.f=='pr'||a.f=='pp'){S.set[a.f=='pr'?'pred':'pres'][a.i]=+v;save();return}
@@ -733,6 +771,7 @@ function boot(d){
 
 /* ---------- kode akses (administrator) ---------- */
 const _vs=VIEWS.set;VIEWS.set=function(){return _vs()+pinPanel()};
+const _vd=VIEWS.dash;VIEWS.dash=function(){const w=(!GM&&AUTH&&AUTH.w==='A'&&PINS&&!PINS.a)?'<div class="notice err">🔓 <b>Kode akses administrator belum dipasang.</b> Siapa pun yang memegang tautan aplikasi dapat masuk sebagai Administrator dan mengubah data. <button class="danger mini" onclick="go(\'set\')">Atur kode sekarang</button></div>':'';return w+_vd()};
 function pinPanel(){const f=PINS||{a:false,g:{}};
  return '<div class="panel" style="margin-top:14px"><h3>Kode akses (opsional)</h3><div class="notice">Aplikasi dibuka tanpa akun Google, jadi siapa pun yang memegang tautan bisa masuk. Kode akses mencegah orang luar atau guru lain masuk sebagai peran yang bukan miliknya. Kosongkan = tanpa kode. Disarankan 6 angka. Kode tersimpan terenkripsi (hash) di server.</div>'
  +'<div class="pinrow"><b>Administrator</b><input id="pin_a" type="password" inputmode="numeric" autocomplete="off" placeholder="'+(f.a?'terpasang — ketik untuk mengganti':'belum diatur')+'"></div>'
@@ -778,7 +817,7 @@ const _rk=rank;rank=function(){return _rk(scope(F.kls,false,true)).filter(o=>pas
 /* Database Santri: semua kolom data + filter lengkap */
 VIEWS.santri=function(){
  const L=S.st.map((s,i)=>({s,i})).filter(({s})=>(F.kls=='ALL'||s.kelas==F.kls)&&passEF(s)&&(!Q||txt(s,s.kelas).includes(Q.toLowerCase())));
- return hd('Database Santri',L.length+' dari '+S.st.length+' santri')+srch()+`<div class="toolbar"><button class="primary" onclick="fS(-1)">+ Tambah santri</button><button class="secondary" onclick="demo()">Muat data contoh</button></div><div class="panel tablewrap"><table class="stack"><thead><tr><th>NIS</th><th>Nama</th><th>L/P</th><th>Kelas</th><th>Kelompok</th><th>Jenjang</th><th>Tahun masuk</th><th>Orang tua/wali</th><th>Status</th><th></th></tr></thead><tbody>${L.map(({s,i})=>`<tr><td data-label="NIS">${esc(s.nis)}</td><td data-label="Nama"><b>${esc(s.nama)}</b></td><td data-label="L/P">${esc(s.jk)}</td><td data-label="Kelas">${esc(s.kelas)}</td><td data-label="Kelompok">${esc(s.kelompok)}</td><td data-label="Jenjang">${esc(s.jenjang)}</td><td data-label="Tahun masuk">${esc(s.masuk)}</td><td data-label="Orang tua/wali">${esc(s.ortu)}</td><td data-label="Status"><span class="st ${s.status=='Aktif'?'ok':'warn'}">${esc(s.status)}</span></td><td class="act"><button class="secondary mini" onclick="fS(${i})">Edit</button> <button class="danger mini" onclick="delS(${i})">Hapus</button></td></tr>`).join('')||'<tr><td colspan="10" class="empty">Tidak ada santri yang cocok dengan filter.</td></tr>'}</tbody></table></div>`};
+ return hd('Database Santri',L.length+' dari '+S.st.length+' santri')+srch()+`<div class="toolbar"><button class="primary" onclick="fS(-1)">+ Tambah santri</button><button class="secondary" onclick="impS()">Impor CSV / Excel</button><button class="secondary" onclick="naikKelas()">Naik kelas</button><button class="secondary" onclick="demo()">Muat data contoh</button></div><div class="panel tablewrap"><table class="stack"><thead><tr><th>NIS</th><th>Nama</th><th>L/P</th><th>Kelas</th><th>Kelompok</th><th>Jenjang</th><th>Tahun masuk</th><th>Orang tua/wali</th><th>Status</th><th></th></tr></thead><tbody>${L.map(({s,i})=>`<tr><td data-label="NIS">${esc(s.nis)}</td><td data-label="Nama"><b>${esc(s.nama)}</b></td><td data-label="L/P">${esc(s.jk)}</td><td data-label="Kelas">${esc(s.kelas)}</td><td data-label="Kelompok">${esc(s.kelompok)}</td><td data-label="Jenjang">${esc(s.jenjang)}</td><td data-label="Tahun masuk">${esc(s.masuk)}</td><td data-label="Orang tua/wali">${esc(s.ortu)}</td><td data-label="Status"><span class="st ${s.status=='Aktif'?'ok':'warn'}">${esc(s.status)}</span></td><td class="act"><button class="secondary mini" onclick="fS(${i})">Edit</button> <button class="danger mini" onclick="delS(${i})">Hapus</button></td></tr>`).join('')||'<tr><td colspan="10" class="empty">Tidak ada santri yang cocok dengan filter.</td></tr>'}</tbody></table></div>`};
 
 /* ---------- bilah filter di setiap halaman ---------- */
 function fbar(){
@@ -827,7 +866,7 @@ const _b3=bindQ;bindQ=function(){_b3();fbar()};
 const PL=()=>S.set.peran||(S.set.peran=[]);
 const MN=[['dash','Dashboard','r'],['santri','Database Santri','w'],['guru','Nilai Guru (semua guru)','w'],['nilai','Ujian & Nilai Akhir','w'],['materi','Input Materi','w'],['sikap','Sikap & Adab','w'],['presensi','Presensi','w'],['rekap','Rekap & Ranking','r'],['rapor','Cetak Rapor','r'],['arsip','Arsip (kunci semester)','w'],['set','Pengaturan','w']];
 const EX=['fl','sel','sm','sj','sg','sk','so','ss'];
-const BLK=/^(fS|delS|demo|addG|delG|addM|delM|impM|cpM|mAll|togLock|resetDS|addAsp|delAsp|mvAsp|restore|savePins|clearPins|bkNow|S\.set)/;
+const BLK=/^(impS|naikKelas|fS|delS|demo|addG|delG|addM|delM|impM|cpM|mAll|togLock|resetDS|addAsp|delAsp|mvAsp|restore|savePins|clearPins|bkNow|S\.set)/;
 
 /* peran yang sedang dipakai (dari data login); null = administrator / guru biasa.
    Hasil parse di-cache berdasarkan teks 'auth' agar tidak diparse ulang di setiap scope(). */
@@ -1200,13 +1239,22 @@ body.modal-open #sr{display:none!important}
    • Daftar santri di Nilai Guru, Input Materi, dan Cetak Rapor memakai ordS() di bagian inti.
    ===================================================================== */
 (function(){
- var KEY='srt1',ST={},NUM=/^-?\d+(\.\d+)?$/;
+ var KEY='srt1',ST={},PAGE=100,NUM=/^-?\d+(\.\d+)?$/;
  try{ST=JSON.parse(LS.get(KEY)||'{}')||{}}catch(e){ST={}}
  function put(){LS.set(KEY,JSON.stringify(ST))}
  function parse(t){t=String(t==null?'':t).trim();if(t===''||t==='-'||/^BELUM DIINPUT$/i.test(t))return null;var n=t.replace(/%$/,'').replace(',','.');return NUM.test(n)?+n:t}
  function cell(td){if(!td)return null;var c=td.querySelector('select,textarea,input:not([type=checkbox])');return parse(c?c.value:td.textContent)}
  function cmp(a,b){if(typeof a=='number'&&typeof b=='number')return a-b;if(typeof a=='number')return -1;if(typeof b=='number')return 1;return COL.compare(a,b)}
  function mk(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
+
+ /* ---------- unduh CSV (urutan & isi sesuai tampilan, semua baris termasuk yang belum ditampilkan) ---------- */
+ function csv(t){
+  var idx=[],head=[];[].forEach.call(t.tHead.rows[0].cells,function(h,i){var x=h.textContent.trim();if(x){idx.push(i);head.push(x)}});
+  var q=function(s){s=String(s).replace(/\s+/g,' ').trim();if(/^[=+@]/.test(s))s="'"+s;return /[;"\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+  var L=[head.map(q).join(';')];
+  [].forEach.call(t.tBodies[0].rows,function(r){L.push(idx.map(function(i){var td=r.cells[i];if(!td)return '';var c=td.querySelector('select,textarea,input:not([type=checkbox])');return q(c?c.value:td.textContent)}).join(';'))});
+  var nm=(document.querySelector('#m .top h1')||{textContent:'Data'}).textContent.trim().replace(/[^\w\- ]+/g,'').replace(/ +/g,'_');
+  dl('SIRSA_'+nm+'_'+F.ta.replace(/\//g,'-')+'_'+F.sem+'.csv',L.join('\r\n'))}
 
  /* ---------- tabel ---------- */
  function cols(t){var r0=t.tBodies[0].rows[0];
@@ -1219,13 +1267,17 @@ body.modal-open #sr{display:none!important}
    if(s){var x=a.v,y=b.v;if((x===null)!==(y===null))return x===null?1:-1;if(x!==null){var c=cmp(x,y);if(c)return c*s.d}}
    return a.o-b.o});
   K.forEach(function(k){tb.appendChild(k.r)});pin.forEach(function(r){tb.appendChild(r)});
+  var all=[].slice.call(tb.rows),lim=t._n||PAGE;
+  if(all.length>PAGE){all.forEach(function(r,i){r.hidden=i>=lim&&pin.indexOf(r)<0});
+   if(!t._p){t._p=mk('div','pager noprint','<button type="button" class="secondary"></button>');t._p.firstChild.onclick=function(){t._n=(t._n||PAGE)+PAGE;paint(t)};(t.closest('.tablewrap')||t).insertAdjacentElement('afterend',t._p)}
+   var left=all.length-pin.length-lim;t._p.hidden=left<=0;t._p.firstChild.textContent='Tampilkan '+PAGE+' lagi ('+left+' tersisa)'}
   [].forEach.call(t.tHead.rows[0].cells,function(h,i){if(!cs[i])return;var on=s&&s.h==cs[i];h.dataset.sd=on?s.d:0;h.setAttribute('aria-sort',on?(s.d>0?'ascending':'descending'):'none')});
   var b=t._b;if(b){b.querySelector('select').value=s?s.h:'';var bt=b.querySelector('button');bt.disabled=!s;bt.textContent=s&&s.d<0?'↓ Turun':'↑ Naik'}
  }
  function hit(t,h){var s=ST[t._k];if(!s||s.h!=h)ST[t._k]={h:h,d:1};else if(s.d==1)s.d=-1;else delete ST[t._k];put();paint(t)}
  function setupTable(t,i){
   var tb=t.tBodies[0];
-  if(tb.rows.length<2||tb.querySelector('td.empty'))return;
+  if(!tb.rows.length||tb.querySelector('td.empty'))return;
   [].forEach.call(tb.rows,function(r,j){r.dataset.o=j});
   t._k=V+(V=='rekap'?':'+SUB:'')+'#'+i;t._c=cols(t);
   [].forEach.call(t.tHead.rows[0].cells,function(h,ci){
@@ -1234,6 +1286,9 @@ body.modal-open #sr{display:none!important}
    h.onclick=function(){hit(t,lb)};
    h.onkeydown=function(e){if(e.key=='Enter'||e.key==' '){e.preventDefault();hit(t,lb)}};
   });
+  var cb=mk('div','csvbar noprint','<button type="button" class="secondary mini">⬇ Unduh CSV</button>');
+  cb.firstChild.onclick=function(){csv(t)};(t.closest('.tablewrap')||t).insertAdjacentElement('beforebegin',cb);
+  if(tb.rows.length<2)return;
   var b=mk('div','sortbar noprint','<label>Urutkan</label><select aria-label="Urutkan berdasarkan"></select><button type="button" class="secondary mini"></button>'),sel=b.querySelector('select');
   sel.appendChild(new Option('Urutan asli',''));
   t._c.forEach(function(x){if(x)sel.appendChild(new Option(x,x))});

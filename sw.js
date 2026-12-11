@@ -1,6 +1,6 @@
 /* Service worker SIRSA: cache cangkang aplikasi, selalu coba jaringan dulu agar pembaruan langsung terbaca.
    Panggilan API (lintas-origin, POST) tidak pernah di-cache. Naikkan VERSI bila ingin memaksa bersihkan cache. */
-const VERSI = "sirsa-v4";
+const VERSI = "sirsa-v5";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./config.js", "./api-shim.js",
   "./icons/icon-192.png", "./icons/icon-512.png"];
 

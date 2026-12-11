@@ -24,3 +24,12 @@ Salin Index.html menjadi index.html, lalu:
 - hapus `<base target="_top">`
 - tepat setelah `</title>` tempel isi blok HEAD di build.py
 - tepat sebelum `</body>` tempel baris SW di build.py
+
+## Fitur tambahan (frontend)
+- **Sortir** di semua menu (klik judul kolom / bilah "Urutkan" di ponsel; pilihan urutan di Nilai Guru, Input Materi, Cetak Rapor).
+- **Unduh CSV** di atas setiap tabel (pemisah titik koma, siap dibuka di Excel Indonesia).
+- **Impor santri** dari CSV/Excel dan **Naik kelas / kelulusan** massal di menu Database Santri.
+- **Batas nilai guru** (terendah/tertinggi) diatur di Pengaturan > Akademik & presensi.
+- Tabel > 100 baris ditampilkan bertahap ("Tampilkan 100 lagi").
+- Dashboard memperingatkan bila kode akses administrator belum dipasang.
+- Catatan: perubahan ada di `index.html`. Jika Anda menyimpan `Index.html` (versi Apps Script), terapkan perubahan yang sama di sana sebelum menjalankan `build.py` lagi.
