@@ -1,24 +1,10 @@
-/* Service worker SIRSA: cache cangkang aplikasi, selalu coba jaringan dulu agar pembaruan langsung terbaca.
-   Panggilan API (lintas-origin, POST) tidak pernah di-cache. Naikkan VERSI bila ingin memaksa bersihkan cache. */
-const VERSI = "sirsa-v5";
-const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./config.js", "./api-shim.js",
-  "./icons/icon-192.png", "./icons/icon-512.png"];
-
-self.addEventListener("install", e => {
-  e.waitUntil(caches.open(VERSI).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
-});
-self.addEventListener("activate", e => {
-  e.waitUntil(caches.keys()
-    .then(ks => Promise.all(ks.filter(k => k !== VERSI).map(k => caches.delete(k))))
-    .then(() => self.clients.claim()));
-});
-self.addEventListener("fetch", e => {
-  const r = e.request, u = new URL(r.url);
-  if (r.method !== "GET" || u.origin !== self.location.origin) return;
-  e.respondWith(
-    fetch(r).then(res => {
-      if (res && res.ok) { const cp = res.clone(); caches.open(VERSI).then(c => c.put(r, cp)); }
-      return res;
-    }).catch(() => caches.match(r).then(h => h || (r.mode === "navigate" ? caches.match("./index.html") : undefined)))
-  );
+const C='sabs-infaq-v1';
+const F=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-180.png'];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F)));self.skipWaiting();});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('sabs-infaq-')&&x!==C).map(x=>caches.delete(x)))).then(()=>clients.claim()));});
+// Jaringan dulu, cache hanya cadangan. Permintaan ke Google tidak disentuh.
+self.addEventListener('fetch',e=>{
+  const r=e.request;
+  if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;
+  e.respondWith(fetch(r).then(s=>{if(s.ok){const k=s.clone();caches.open(C).then(c=>c.put(r,k));}return s;}).catch(()=>caches.match(r)));
 });
