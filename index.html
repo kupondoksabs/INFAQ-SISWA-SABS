@@ -1,32 +1,61 @@
 <!DOCTYPE html>
-<html lang="id"><head>
+<html lang="id">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SABS Infaq</title>
 <meta name="theme-color" content="#2f5fd0">
+<meta name="color-scheme" content="light dark">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="SABS Infaq">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="preconnect" href="https://script.google.com">
 <style>
-html,body{margin:0;height:100%;background:#f4f6fb}
-body{box-sizing:border-box;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);font-family:system-ui,sans-serif}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:#f4f6fb;color:#0f172a}
+body{box-sizing:border-box;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 iframe{border:0;width:100%;height:100%;display:block}
-#off{display:none;padding:32px;text-align:center}
+#off{padding:32px;text-align:center}
+#bar{position:fixed;left:0;right:0;top:env(safe-area-inset-top);padding:6px 12px;text-align:center;font-size:13px;background:#b45309;color:#fff;z-index:10}
 @media(prefers-color-scheme:dark){html,body{background:#0b1120;color:#f1f5f9}}
-</style></head><body>
-<iframe id="app" title="SABS Infaq" allow="clipboard-write; web-share"></iframe>
-<div id="off"><h2>Tidak ada internet</h2><p>Sambungkan internet, aplikasi akan dimuat otomatis.</p></div>
+</style>
+</head>
+<body>
+<iframe id="app" title="SABS Infaq" allow="clipboard-write; web-share" hidden></iframe>
+<div id="off" hidden><h2>Tidak ada internet</h2><p>Sambungkan internet, aplikasi akan dimuat otomatis.</p></div>
+<div id="bar" role="status" hidden>Koneksi terputus. Perubahan baru akan tersimpan setelah tersambung kembali.</div>
+<noscript><p style="padding:32px;text-align:center">Aplikasi ini membutuhkan JavaScript.</p></noscript>
 <script>
-// GANTI dengan URL Web App Anda (berakhiran /exec)
-var URL_APP='https://script.google.com/macros/s/AKfycbx5SQdKEzoxNrDdOOh-efi-SmUmDssF9NYFMEBbNwZRl5viwPggf6dpi1eYIY4W-igCMg/exec';
-var f=document.getElementById('app'),o=document.getElementById('off'),dimuat=false;
-function cek(){
-  var on=navigator.onLine;
-  if(on&&!dimuat){f.src=URL_APP;dimuat=true;}
-  f.style.display=dimuat?'block':'none';o.style.display=dimuat?'none':'block';
-}
-addEventListener('online',cek);cek();
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+(function () {
+  // GANTI dengan URL Web App Anda (berakhiran /exec). Samakan dengan server.url di capacitor.config.json.
+  var URL_APP = 'https://script.google.com/macros/s/AKfycbx5SQdKEzoxNrDdOOh-efi-SmUmDssF9NYFMEBbNwZRl5viwPggf6dpi1eYIY4W-igCMg/exec';
+  var frame = document.getElementById('app'),
+      off = document.getElementById('off'),
+      bar = document.getElementById('bar'),
+      dimuat = false;
+
+  function tampil() {
+    var on = navigator.onLine;
+    if (on && !dimuat) { frame.src = URL_APP; dimuat = true; }
+    frame.hidden = !dimuat;      // setelah termuat, iframe tetap tampil walau offline
+    off.hidden = dimuat;         // layar "tidak ada internet" hanya sebelum pemuatan pertama
+    bar.hidden = on || !dimuat;  // bilah peringatan bila koneksi putus setelah termuat
+  }
+
+  addEventListener('online', tampil);
+  addEventListener('offline', tampil);
+  tampil();
+
+  // Daftarkan service worker setelah halaman selesai agar tidak bersaing dengan pemuatan aplikasi.
+  if ('serviceWorker' in navigator) {
+    addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    });
+  }
+})();
 </script>
-</body></html>
+</body>
+</html>

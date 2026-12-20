@@ -2,9 +2,18 @@
   "name": "sabs-infaq",
   "version": "1.0.0",
   "private": true,
+  "description": "PWA dan pembungkus Android (Capacitor) untuk SABS Infaq",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "cap:add:android": "cap add android",
+    "cap:sync": "cap sync android",
+    "cap:open": "cap open android"
+  },
   "dependencies": {
     "@capacitor/android": "^6.1.2",
-    "@capacitor/cli": "^6.1.2",
     "@capacitor/core": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
   }
 }

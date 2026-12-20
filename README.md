@@ -1,35 +1,64 @@
-# SIRSA sebagai PWA (GitHub Pages)
+# SABS Infaq (PWA + pembungkus Android)
 
-Isi folder ini diunggah ke repositori GitHub. Backend tetap Google Apps Script + Google Sheets.
+Aplikasi Infaq & Pembelaan Siswa SABS. Antarmuka dan logika berjalan di **Google Apps Script** (data di Google Sheets). Repositori ini hanya berisi **pembungkus**: halaman PWA statis (GitHub Pages) yang menampilkan Web App tersebut, dan konfigurasi Capacitor untuk membuat APK.
 
-## Langkah
+## Struktur
 
-1. **Apps Script**: pastikan file `Api.gs` ada (berisi `doPost`). Hapus fungsi `pinOk_` di Api.gs karena sudah ada di Code.gs.
-   Lalu Deploy > Manage deployments > Edit > New version > Deploy
-   (Execute as: Me, Who has access: Anyone). Salin URL Web app (berakhiran `/exec`).
-2. **config.js**: ganti `GANTI_DENGAN_URL_WEB_APP_ANDA/exec` dengan URL tadi.
-3. **index.html**: taruh `Index.html` terbaru di folder ini, jalankan `python3 build.py Index.html`.
-   (Tanpa Python: lihat bagian "Manual".)
-4. **GitHub**: buat repositori, unggah semua isi folder (termasuk `icons/` dan `.nojekyll`).
-   Settings > Pages > Source: Deploy from a branch > `main` / `(root)` > Save.
-5. Buka `https://NAMA.github.io/REPO/` di Chrome HP > menu ⋮ > **Instal aplikasi**.
+| Berkas | Fungsi |
+|---|---|
+| `index.html` | Halaman pembungkus: memuat Web App di iframe, menangani status offline |
+| `sw.js` | Service worker: cache berkas pembungkus (stale-while-revalidate) |
+| `manifest.webmanifest` | Metadata instalasi PWA |
+| `icons/` | Ikon PWA (saat ini **sementara**, lihat bawah) |
+| `cek.html` | Halaman diagnostik syarat instal PWA |
+| `capacitor.config.json`, `package.json`, `www/` | Pembungkus Android (Capacitor 6) |
+| `tools/make-icons.py` | Membuat semua ukuran ikon dari satu logo |
+| `SARAN-SERVER.md` | Saran perubahan sisi server (Apps Script) |
+| `legacy-sirsa/` | Sisa proyek SIRSA (tidak dipakai SABS Infaq), disimpan untuk arsip |
+
+## Menerbitkan di GitHub Pages
+
+1. Unggah seluruh isi folder ini ke repositori GitHub.
+2. Settings > Pages > Source: *Deploy from a branch* > `main` / `(root)` > Save.
+3. Buka `https://NAMA.github.io/REPO/` di Chrome HP > menu ⋮ > **Instal aplikasi**.
    iPhone: Safari > Bagikan > **Tambah ke Layar Utama**.
+4. Untuk memeriksa syarat instal, buka `.../cek.html`.
+
+## Mengganti URL Web App
+
+Alamat Web App ada di **dua** tempat; ubah keduanya bersamaan:
+- `index.html` (variabel `URL_APP`)
+- `capacitor.config.json` (`server.url`)
+
+## Mengganti ikon
+
+Ikon di `icons/` adalah huruf "S" sementara. Ganti dengan logo sekolah:
+
+```bash
+pip install pillow
+python3 tools/make-icons.py logo.png   # PNG persegi, minimal 512 px
+```
+
+Setelah itu naikkan `VERSION` di `sw.js` (mis. `sabs-infaq-v3`) agar ikon baru masuk cache.
+
+## Membuat APK (Capacitor)
+
+```bash
+npm install
+npm run cap:add:android   # sekali saja
+npm run cap:sync
+npm run cap:open          # buka Android Studio, lalu Build > Build APK
+```
+
+`www/` hanya cadangan; aplikasi memuat `server.url` langsung.
 
 ## Memperbarui
-- Ubah tampilan: ganti `index.html` di GitHub (jalankan build.py lagi dari Index.html baru). Buka aplikasi 2 kali agar versi baru terbaca.
-- Ubah server (Code.gs/Api.gs): simpan lalu deploy New version.
 
-## Manual (tanpa build.py)
-Salin Index.html menjadi index.html, lalu:
-- hapus `<base target="_top">`
-- tepat setelah `</title>` tempel isi blok HEAD di build.py
-- tepat sebelum `</body>` tempel baris SW di build.py
+- Ubah tampilan/logika aplikasi: edit di Apps Script, lalu *Deploy > Manage deployments > Edit > New version*. Tidak perlu mengubah repositori ini.
+- Ubah pembungkus (`index.html`, `sw.js`, ikon): unggah ke GitHub. Karena `sw.js` memakai stale-while-revalidate, **buka aplikasi dua kali** agar versi baru terbaca. Naikkan `VERSION` di `sw.js` bila daftar berkas cache berubah.
 
-## Fitur tambahan (frontend)
-- **Sortir** di semua menu (klik judul kolom / bilah "Urutkan" di ponsel; pilihan urutan di Nilai Guru, Input Materi, Cetak Rapor).
-- **Unduh CSV** di atas setiap tabel (pemisah titik koma, siap dibuka di Excel Indonesia).
-- **Impor santri** dari CSV/Excel dan **Naik kelas / kelulusan** massal di menu Database Santri.
-- **Batas nilai guru** (terendah/tertinggi) diatur di Pengaturan > Akademik & presensi.
-- Tabel > 100 baris ditampilkan bertahap ("Tampilkan 100 lagi").
-- Dashboard memperingatkan bila kode akses administrator belum dipasang.
-- Catatan: perubahan ada di `index.html`. Jika Anda menyimpan `Index.html` (versi Apps Script), terapkan perubahan yang sama di sana sebelum menjalankan `build.py` lagi.
+## Catatan penting
+
+- Deploy Web App sebagai **Execute as: Me**, **Who has access: Anyone**. Mode yang meminta login Google tidak bisa tampil di dalam iframe.
+- Agar bisa tampil di iframe domain lain, `doGet` di Apps Script biasanya perlu `.setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)` pada `HtmlOutput`. Bila halaman kosong di GitHub Pages tetapi normal di URL `/exec`, periksa ini lebih dulu. (Belum bisa diverifikasi dari repositori, karena kode server tidak ada di sini.)
+- URL `/exec` bersifat publik. Keamanan data harus dijaga di server (kode akses, batas percobaan); lihat `SARAN-SERVER.md`.
