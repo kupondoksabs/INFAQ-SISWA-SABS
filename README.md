@@ -11,6 +11,7 @@ Aplikasi Infaq & Pembelaan Siswa SABS. Antarmuka dan logika berjalan di **Google
 | `manifest.webmanifest` | Metadata instalasi PWA |
 | `icons/` | Ikon PWA (saat ini **sementara**, lihat bawah) |
 | `cek.html` | Halaman diagnostik syarat instal PWA |
+| `DESIGN.md` | Sistem desain (warna, tipografi, komponen) yang diikuti semua halaman di repo ini |
 | `capacitor.config.json`, `package.json`, `www/` | Pembungkus Android (Capacitor 6) |
 | `tools/make-icons.py` | Membuat semua ukuran ikon dari satu logo |
 | `SARAN-SERVER.md` | Saran perubahan sisi server (Apps Script) |
@@ -29,6 +30,15 @@ Aplikasi Infaq & Pembelaan Siswa SABS. Antarmuka dan logika berjalan di **Google
 Alamat Web App ada di **dua** tempat; ubah keduanya bersamaan:
 - `index.html` (variabel `URL_APP`)
 - `capacitor.config.json` (`server.url`)
+
+## Desain
+
+`DESIGN.md` diterapkan pada semua tampilan yang ada di repositori ini: layar offline dan bilah peringatan di `index.html`, seluruh `cek.html`, ikon, serta `theme_color`/`background_color`. Antarmuka aplikasi sebenarnya ada di Apps Script (`Index.html`) dan belum mengikuti `DESIGN.md`.
+
+Catatan penerapan:
+- `DESIGN.md` hanya mendefinisikan palet terang. Nilai mode gelap (`#0A0A0A`, `#141414`, `#27272A`, dst.) adalah turunan dan terdapat di blok `prefers-color-scheme: dark`.
+- Aturan "maksimal dua ketebalan font per layar" dipenuhi dengan 400 dan 700 saja (judul, tombol, chip, dan overline memakai 700).
+- Font web (General Sans, DM Sans, JetBrains Mono) hanya dimuat di `cek.html`. `index.html` memakai font sistem sebagai cadangan agar tidak ada permintaan tambahan.
 
 ## Mengganti ikon
 

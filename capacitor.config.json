@@ -2,6 +2,7 @@
   "appId": "id.sabs.infaq",
   "appName": "SABS Infaq",
   "webDir": "www",
+  "backgroundColor": "#FAFAFA",
   "server": {
     "url": "https://script.google.com/macros/s/AKfycbx5SQdKEzoxNrDdOOh-efi-SmUmDssF9NYFMEBbNwZRl5viwPggf6dpi1eYIY4W-igCMg/exec",
     "cleartext": false,

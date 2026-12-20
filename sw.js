@@ -1,7 +1,7 @@
 'use strict';
 
 // Naikkan VERSION setiap kali daftar PRECACHE atau logika di bawah berubah.
-const VERSION = 'sabs-infaq-v2';
+const VERSION = 'sabs-infaq-v3';
 const PREFIX = 'sabs-infaq-';
 const PRECACHE = [
   './',

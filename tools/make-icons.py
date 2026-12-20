@@ -17,8 +17,8 @@ import sys
 
 from PIL import Image, ImageDraw, ImageFont
 
-BIRU = (47, 95, 208)
-PUTIH = (255, 255, 255)
+BIRU = (99, 102, 241)    # Primary DESIGN.md (#6366F1)
+PUTIH = (250, 250, 250)  # Background DESIGN.md (#FAFAFA); tanpa putih murni
 OUT = pathlib.Path(__file__).resolve().parent.parent / "icons"
 FONTS = [
     "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
